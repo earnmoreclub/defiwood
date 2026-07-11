@@ -1,0 +1,102 @@
+<!doctype html>
+<html>
+<head>
+  <title><%= title %></title>
+  <meta content="<%= title %>" name="description">
+  <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+  <link href="/images/favicon.ico" rel="shortcut icon">
+  <link href="/css/app.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <nav class="nav">
+        <a href="/" class="logo">AffiliateHub</a>
+        <ul class="nav-links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/products" class="active">Products</a></li>
+          <li><a href="/blogs">Blogs</a></li>
+          <li><a href="/generate" class="btn btn-primary">Generate Blog</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <h1>Affiliate Products</h1>
+        <p>Browse our curated selection of high-commission products</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <!-- Category Filters -->
+        <div class="category-filters">
+          <a href="/products" class="filter-btn <%= !currentCategory ? 'active' : '' %>">All</a>
+          <% categories.forEach(function(category) { %>
+            <a href="/products?category=<%= category.id %>" class="filter-btn <%= currentCategory === category.id ? 'active' : '' %>">
+              <%= category.icon %> <%= category.name %>
+            </a>
+          <% }); %>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="product-grid">
+          <% if (products.length === 0) { %>
+            <div class="empty-state">
+              <p>No products found in this category.</p>
+              <a href="/products" class="btn btn-secondary">View All Products</a>
+            </div>
+          <% } else { %>
+            <% products.forEach(function(product) { %>
+              <div class="product-card">
+                <div class="product-image">
+                  <div class="product-placeholder">
+                    <span class="product-icon"><%= product.name.charAt(0) %></span>
+                  </div>
+                </div>
+                <div class="product-info">
+                  <h3><%= product.name %></h3>
+                  <p class="product-description"><%= product.description %></p>
+                  <div class="product-features">
+                    <% product.features.forEach(function(feature) { %>
+                      <span class="feature-tag"><%= feature %></span>
+                    <% }); %>
+                  </div>
+                  <div class="product-meta">
+                    <span class="product-price"><%= product.price %></span>
+                    <span class="product-commission"><%= product.commission %> commission</span>
+                  </div>
+                  <div class="product-rating">
+                    <% for (var i = 0; i < Math.floor(product.rating); i++) { %>
+                      <span class="star">★</span>
+                    <% } %>
+                    <span class="rating-value"><%= product.rating %></span>
+                  </div>
+                  <a href="<%= product.affiliateLink %>" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Get This Product</a>
+                </div>
+              </div>
+            <% }); %>
+          <% } %>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>&copy; <%= new Date().getFullYear() %> AffiliateHub. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/bundle.js"></script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!doctype html>
+<html>
+<head>
+  <title><%= title %></title>
+  <meta content="<%= title %>" name="description">
+  <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=1" name="viewport">
+  <meta name="keywords" content="affiliate, products, viral, blog, deepseek, AI, content generation">
+
+  <link href="/images/favicon.ico" rel="shortcut icon">
+  <link href="/css/app.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <nav class="nav">
+        <a href="/" class="logo">AffiliateHub</a>
+        <ul class="nav-links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/products">Products</a></li>
+          <li><a href="/blogs">Blogs</a></li>
+          <li><a href="/generate" class="btn btn-primary">Generate Blog</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container">
+        <h1>Discover Top Products & Create Viral Content</h1>
+        <p class="hero-subtitle">Use AI-powered blog generation to drive traffic and boost your affiliate sales</p>
+        <div class="hero-actions">
+          <a href="/generate" class="btn btn-primary btn-lg">Generate Viral Blog</a>
+          <a href="/products" class="btn btn-secondary btn-lg">Browse Products</a>
+        </div>
+        <% if (!apiConfigured) { %>
+          <div class="alert alert-warning">
+            <strong>Setup Required:</strong> Please configure your DeepSeek API key in the .env file to enable blog generation.
+          </div>
+        <% } %>
+      </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats">
+      <div class="container">
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span class="stat-number"><%= blogCount %></span>
+            <span class="stat-label">Blogs Generated</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number"><%= products.length %></span>
+            <span class="stat-label">Products</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number"><%= categories.length %></span>
+            <span class="stat-label">Categories</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent Blogs Section -->
+    <% if (recentBlogs && recentBlogs.length > 0) { %>
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">Recent Viral Blogs</h2>
+        <div class="blog-grid">
+          <% recentBlogs.forEach(function(blog) { %>
+            <article class="blog-card">
+              <div class="blog-card-content">
+                <h3><a href="/blog/<%= blog.id %>"><%= blog.title %></a></h3>
+                <p class="blog-excerpt"><%= blog.excerpt %></p>
+                <div class="blog-meta">
+                  <span class="blog-date"><%= new Date(blog.createdAt).toLocaleDateString() %></span>
+                  <span class="blog-views"><%= blog.views || 0 %> views</span>
+                </div>
+                <% if (blog.tags && blog.tags.length > 0) { %>
+                  <div class="blog-tags">
+                    <% blog.tags.forEach(function(tag) { %>
+                      <span class="tag"><%= tag %></span>
+                    <% }); %>
+                  </div>
+                <% } %>
+              </div>
+            </article>
+          <% }); %>
+        </div>
+        <div class="text-center">
+          <a href="/blogs" class="btn btn-secondary">View All Blogs</a>
+        </div>
+      </div>
+    </section>
+    <% } %>
+
+    <!-- Products Section -->
+    <section class="section section-alt">
+      <div class="container">
+        <h2 class="section-title">Featured Products</h2>
+        <div class="product-grid">
+          <% products.slice(0, 6).forEach(function(product) { %>
+            <div class="product-card">
+              <div class="product-image">
+                <div class="product-placeholder">
+                  <span class="product-icon"><%= product.name.charAt(0) %></span>
+                </div>
+              </div>
+              <div class="product-info">
+                <h3><%= product.name %></h3>
+                <p class="product-description"><%= product.description %></p>
+                <div class="product-meta">
+                  <span class="product-price"><%= product.price %></span>
+                  <span class="product-commission"><%= product.commission %> commission</span>
+                </div>
+                <div class="product-rating">
+                  <% for (var i = 0; i < Math.floor(product.rating); i++) { %>
+                    <span class="star">★</span>
+                  <% } %>
+                  <span class="rating-value"><%= product.rating %></span>
+                </div>
+                <a href="<%= product.affiliateLink %>" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Get This Product</a>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+        <div class="text-center">
+          <a href="/products" class="btn btn-secondary">View All Products</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">Browse by Category</h2>
+        <div class="category-grid">
+          <% categories.forEach(function(category) { %>
+            <a href="/products?category=<%= category.id %>" class="category-card">
+              <span class="category-icon"><%= category.icon %></span>
+              <span class="category-name"><%= category.name %></span>
+            </a>
+          <% }); %>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="section section-cta">
+      <div class="container">
+        <h2>Ready to Create Viral Content?</h2>
+        <p>Generate engaging blog posts that drive traffic and boost your affiliate commissions</p>
+        <a href="/generate" class="btn btn-primary btn-lg">Start Generating</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <h3>AffiliateHub</h3>
+          <p>AI-powered affiliate marketing platform</p>
+        </div>
+        <div class="footer-links">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/products">Products</a></li>
+            <li><a href="/blogs">Blogs</a></li>
+            <li><a href="/generate">Generate Blog</a></li>
+          </ul>
+        </div>
+        <div class="footer-info">
+          <h4>About</h4>
+          <p>Powered by DeepSeek AI for viral content generation</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; <%= new Date().getFullYear() %> AffiliateHub. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/bundle.js"></script>
+</body>
+</html>

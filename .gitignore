@@ -1,0 +1,10 @@
+node_modules
+.next
+tsconfig.tsbuildinfo
+public/js/bundle.js
+*.log
+*.pid
+.env
+.env.local
+.env.*.local
+db/blogs.json

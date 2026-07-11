@@ -1,0 +1,9 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { scroll-behavior: smooth; }
+body { background: #f7f4ed; color: #292524; }
+::selection { background: #34483a; color: #fff; }
+.article-copy p { margin-bottom: 1.75rem; font-size: 1.125rem; line-height: 1.9; color: #44403c; }
+.article-copy h2 { margin: 3.5rem 0 1.25rem; font-family: var(--font-cormorant); font-size: 2.25rem; line-height: 1.15; }

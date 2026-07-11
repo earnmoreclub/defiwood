@@ -1,0 +1,175 @@
+<!doctype html>
+<html>
+<head>
+  <title><%= title %></title>
+  <meta name="description" content="<%= seoDescription %>">
+  <meta name="title" content="<%= seoTitle %>">
+  <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="<%= seoTitle %>">
+  <meta property="og:description" content="<%= seoDescription %>">
+  <meta property="og:type" content="article">
+  <% if (blog.tags && blog.tags.length > 0) { %>
+    <meta property="article:tag" content="<%= blog.tags[0] %>">
+  <% } %>
+
+  <link href="/images/favicon.ico" rel="shortcut icon">
+  <link href="/css/app.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <nav class="nav">
+        <a href="/" class="logo">AffiliateHub</a>
+        <ul class="nav-links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/products">Products</a></li>
+          <li><a href="/blogs">Blogs</a></li>
+          <li><a href="/generate" class="btn btn-primary">Generate Blog</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="blog-page">
+    <article class="blog-article">
+      <header class="article-header">
+        <div class="container">
+          <div class="article-meta">
+            <span class="article-niche"><%= blog.niche %></span>
+            <span class="article-date"><%= new Date(blog.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) %></span>
+            <span class="article-views"><%= blog.views || 0 %> views</span>
+          </div>
+          <h1 class="article-title"><%= blog.title %></h1>
+          <% if (blog.excerpt) { %>
+            <p class="article-excerpt"><%= blog.excerpt %></p>
+          <% } %>
+          <% if (blog.tags && blog.tags.length > 0) { %>
+            <div class="article-tags">
+              <% blog.tags.forEach(function(tag) { %>
+                <span class="tag"><%= tag %></span>
+              <% }); %>
+            </div>
+          <% } %>
+        </div>
+      </header>
+
+      <div class="article-content container">
+        <div class="article-body">
+          <%- renderedContent %>
+
+          <% if (blog.affiliateProducts && blog.affiliateProducts.length > 0) { %>
+            <div class="recommendations">
+              <h3>Recommended Products</h3>
+              <div class="recommendations-list">
+                <% blog.affiliateProducts.forEach(function(product) { %>
+                  <div class="recommendation-item">
+                    <h4><%= product.name %></h4>
+                    <p><%= product.reason %></p>
+                  </div>
+                <% }); %>
+              </div>
+            </div>
+          <% } %>
+        </div>
+
+        <% if (relatedProducts && relatedProducts.length > 0) { %>
+          <aside class="article-sidebar">
+            <div class="sidebar-section">
+              <h3>Featured Products</h3>
+              <div class="sidebar-products">
+                <% relatedProducts.forEach(function(product) { %>
+                  <div class="sidebar-product">
+                    <h4><%= product.name %></h4>
+                    <p><%= product.description %></p>
+                    <span class="price"><%= product.price %></span>
+                    <a href="<%= product.affiliateLink %>" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer">Get It</a>
+                  </div>
+                <% }); %>
+              </div>
+            </div>
+          </aside>
+        <% } %>
+      </div>
+
+      <!-- Share CTA -->
+      <div class="share-cta">
+        <div class="container">
+          <h3>Found this helpful? Share it!</h3>
+          <p>Help others discover these amazing products</p>
+          <div class="share-buttons">
+            <button onclick="shareTwitter()" class="btn btn-secondary">Twitter</button>
+            <button onclick="shareFacebook()" class="btn btn-secondary">Facebook</button>
+            <button onclick="copyLink()" class="btn btn-primary" id="copyLinkBtn">Copy Link</button>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Related Blogs -->
+    <% if (recentBlogs && recentBlogs.length > 0) { %>
+    <section class="section section-alt">
+      <div class="container">
+        <h2>More Viral Content</h2>
+        <div class="blog-grid">
+          <% recentBlogs.slice(0, 3).forEach(function(recentBlog) { %>
+            <% if (recentBlog.id !== blog.id) { %>
+              <article class="blog-card">
+                <div class="blog-card-content">
+                  <h3><a href="/blog/<%= recentBlog.id %>"><%= recentBlog.title %></a></h3>
+                  <p class="blog-excerpt"><%= recentBlog.excerpt %></p>
+                  <div class="blog-meta">
+                    <span class="blog-date"><%= new Date(recentBlog.createdAt).toLocaleDateString() %></span>
+                  </div>
+                </div>
+              </article>
+            <% } %>
+          <% }); %>
+        </div>
+        <div class="text-center">
+          <a href="/blogs" class="btn btn-secondary">View All Blogs</a>
+        </div>
+      </div>
+    </section>
+    <% } %>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>&copy; <%= new Date().getFullYear() %> AffiliateHub. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/bundle.js"></script>
+  <script>
+    var blogUrl = window.location.href;
+    var blogTitle = document.querySelector('.article-title').textContent.trim();
+
+    function shareTwitter() {
+      var url = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(blogTitle) + '&url=' + encodeURIComponent(blogUrl);
+      window.open(url, '_blank');
+    }
+
+    function shareFacebook() {
+      var url = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(blogUrl);
+      window.open(url, '_blank');
+    }
+
+    function copyLink() {
+      navigator.clipboard.writeText(blogUrl).then(function() {
+        var btn = document.getElementById('copyLinkBtn');
+        btn.textContent = 'Copied!';
+        setTimeout(function() {
+          btn.textContent = 'Copy Link';
+        }, 2000);
+      });
+    }
+  </script>
+</body>
+</html>

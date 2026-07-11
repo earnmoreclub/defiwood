@@ -1,0 +1,159 @@
+<!doctype html>
+<html>
+<head>
+  <title><%= title %></title>
+  <meta content="Generate AI-powered viral blog posts" name="description">
+  <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+  <link href="/images/favicon.ico" rel="shortcut icon">
+  <link href="/css/app.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <nav class="nav">
+        <a href="/" class="logo">AffiliateHub</a>
+        <ul class="nav-links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/products">Products</a></li>
+          <li><a href="/blogs">Blogs</a></li>
+          <li><a href="/generate" class="btn btn-primary">Generate Blog</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <h1>Generate Viral Blog</h1>
+        <p>Create engaging, SEO-optimized content powered by DeepSeek AI</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="generate-form-container">
+          <% if (error) { %>
+            <div class="alert alert-error">
+              <strong>Error:</strong> <%= error %>
+            </div>
+            <p>Please configure your DeepSeek API key in the .env file to enable blog generation.</p>
+            <a href="/" class="btn btn-secondary">Back to Home</a>
+          <% } else if (loading) { %>
+            <div class="loading-container">
+              <div class="spinner"></div>
+              <h2>Generating Your Viral Blog...</h2>
+              <p>Our AI is crafting engaging content for you. This usually takes 10-30 seconds.</p>
+              <div class="loading-tips">
+                <h4>While you wait, here's what we're doing:</h4>
+                <ul>
+                  <li>Analyzing trending topics in <%= niche %></li>
+                  <li>Creating compelling headlines</li>
+                  <li>Writing SEO-optimized content</li>
+                  <li>Integrating affiliate product recommendations</li>
+                </ul>
+              </div>
+            </div>
+            <script>
+              // Auto-refresh to check for completion
+              setTimeout(function() {
+                window.location.reload();
+              }, 5000);
+            </script>
+          <% } else { %>
+            <form action="/generate" method="GET" class="generate-form">
+              <div class="form-group">
+                <label for="topic">What topic do you want to write about?</label>
+                <input type="text" id="topic" name="topic" placeholder="e.g., best fitness gadgets, productivity tools, etc." required>
+                <small>Be specific - the more detailed your topic, the better the content</small>
+              </div>
+
+              <div class="form-group">
+                <label for="niche">Select your niche</label>
+                <select id="niche" name="niche" required>
+                  <option value="technology">Technology</option>
+                  <option value="fitness">Fitness & Health</option>
+                  <option value="finance">Finance & Investing</option>
+                  <option value="education">Education & Learning</option>
+                  <option value="lifestyle">Lifestyle</option>
+                  <option value="business">Business & Entrepreneurship</option>
+                  <option value="travel">Travel</option>
+                  <option value="food">Food & Cooking</option>
+                  <option value="fashion">Fashion & Beauty</option>
+                  <option value="gaming">Gaming</option>
+                </select>
+              </div>
+
+              <div class="form-tips">
+                <h4>Tips for viral content:</h4>
+                <ul>
+                  <li>Choose topics that solve problems for your audience</li>
+                  <li>Focus on trending products with good commission rates</li>
+                  <li>Be specific - "best budget laptops for students" works better than "laptops"</li>
+                </ul>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-lg">Generate Viral Blog</button>
+            </form>
+
+            <div class="recent-generations">
+              <h3>Recent Generations</h3>
+              <p>Check out some topic ideas:</p>
+              <div class="topic-suggestions">
+                <a href="/generate?topic=best+productivity+apps+2024&niche=technology" class="suggestion-tag">Best Productivity Apps 2024</a>
+                <a href="/generate?topic=home+gym+essentials&niche=fitness" class="suggestion-tag">Home Gym Essentials</a>
+                <a href="/generate?topic=passive+income+ideas&niche=finance" class="suggestion-tag">Passive Income Ideas</a>
+                <a href="/generate?topic=best+online+courses&niche=education" class="suggestion-tag">Best Online Courses</a>
+                <a href="/generate?topic=minimalist+living+tips&niche=lifestyle" class="suggestion-tag">Minimalist Living Tips</a>
+                <a href="/generate?topic=side+hustles+for+extra+income&niche=business" class="suggestion-tag">Side Hustles for Extra Income</a>
+              </div>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <h2>How It Works</h2>
+        <div class="steps-grid">
+          <div class="step">
+            <div class="step-number">1</div>
+            <h3>Choose Topic</h3>
+            <p>Enter a topic related to your niche and the products you want to promote</p>
+          </div>
+          <div class="step">
+            <div class="step-number">2</div>
+            <h3>AI Generation</h3>
+            <p>Our AI creates SEO-optimized, engaging content with affiliate links</p>
+          </div>
+          <div class="step">
+            <div class="step-number">3</div>
+            <h3>Publish & Share</h3>
+            <p>The blog is saved and ready to be shared for maximum traffic</p>
+          </div>
+          <div class="step">
+            <div class="step-number">4</div>
+            <h3>Earn Commission</h3>
+            <p>Drive traffic to your affiliate links and earn commissions</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>&copy; <%= new Date().getFullYear() %> AffiliateHub. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/bundle.js"></script>
+</body>
+</html>

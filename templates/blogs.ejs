@@ -1,0 +1,99 @@
+<!doctype html>
+<html>
+<head>
+  <title><%= title %></title>
+  <meta content="<%= title %>" name="description">
+  <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+  <link href="/images/favicon.ico" rel="shortcut icon">
+  <link href="/css/app.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <nav class="nav">
+        <a href="/" class="logo">AffiliateHub</a>
+        <ul class="nav-links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/products">Products</a></li>
+          <li><a href="/blogs" class="active">Blogs</a></li>
+          <li><a href="/generate" class="btn btn-primary">Generate Blog</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <h1>Viral Blogs</h1>
+        <p>AI-generated content designed to drive traffic and boost affiliate sales</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <% if (filterTag) { %>
+          <div class="filter-info">
+            <p>Showing blogs tagged with: <strong><%= filterTag %></strong></p>
+            <a href="/blogs" class="btn btn-secondary btn-sm">Clear Filter</a>
+          </div>
+        <% } %>
+
+        <% if (blogs.length === 0) { %>
+          <div class="empty-state">
+            <h2>No blogs yet</h2>
+            <p>Be the first to generate viral content!</p>
+            <a href="/generate" class="btn btn-primary">Generate Your First Blog</a>
+          </div>
+        <% } else { %>
+          <div class="blog-list">
+            <% blogs.forEach(function(blog) { %>
+              <article class="blog-list-item">
+                <div class="blog-list-content">
+                  <div class="blog-list-meta">
+                    <span class="blog-niche"><%= blog.niche %></span>
+                    <span class="blog-date"><%= new Date(blog.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) %></span>
+                    <span class="blog-views"><%= blog.views || 0 %> views</span>
+                  </div>
+                  <h2><a href="/blog/<%= blog.id %>"><%= blog.title %></a></h2>
+                  <p class="blog-excerpt"><%= blog.excerpt %></p>
+                  <% if (blog.tags && blog.tags.length > 0) { %>
+                    <div class="blog-tags">
+                      <% blog.tags.forEach(function(tag) { %>
+                        <a href="/blogs?tag=<%= tag %>" class="tag"><%= tag %></a>
+                      <% }); %>
+                    </div>
+                  <% } %>
+                  <a href="/blog/<%= blog.id %>" class="read-more">Read More →</a>
+                </div>
+              </article>
+            <% }); %>
+          </div>
+        <% } %>
+      </div>
+    </section>
+
+    <section class="section section-cta">
+      <div class="container">
+        <h2>Ready to Create More?</h2>
+        <p>Generate another viral blog post to drive more traffic</p>
+        <a href="/generate" class="btn btn-primary btn-lg">Generate New Blog</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>&copy; <%= new Date().getFullYear() %> AffiliateHub. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/bundle.js"></script>
+</body>
+</html>

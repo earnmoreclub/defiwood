@@ -1,0 +1,3 @@
+export default function JournalPage() {
+  return <main className="mx-auto max-w-7xl px-6 py-24"><p className="text-xs uppercase tracking-[.28em] text-forest">The Journal</p><h1 className="mt-6 max-w-3xl font-serif text-6xl leading-none">Perspectives for a more considered state of being.</h1><p className="mt-8 max-w-xl text-lg leading-8 text-stone-600">New evidence-led essays are published through the AWARENESS BE editorial studio and managed in Sanity.</p></main>;
+}
