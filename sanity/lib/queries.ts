@@ -1,5 +1,5 @@
 export const JOURNAL_ENTRY_QUERY = `*[_type == "article" && slug.current == $slug][0] {
-  _id, title, excerpt, publishedAt, body, "slug": slug.current,
+  _id, title, excerpt, publishedAt, body, titleZhHant, excerptZhHant, categoryZhHant, bodyZhHant, "slug": slug.current,
   "category": coalesce(category, "Wellbeing"), "readingTime": coalesce(readingTime, 8)
 }`;
 

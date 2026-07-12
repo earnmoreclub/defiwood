@@ -1,0 +1,17 @@
+"use client";
+
+import { PortableText, type PortableTextBlock } from "@portabletext/react";
+import { useLocale } from "@/components/i18n/LocaleProvider";
+import { ProductFunnelCard } from "@/components/ui/ProductFunnelCard";
+
+type Article = { title: string; excerpt: string; category: string; body: PortableTextBlock[]; titleZhHant?: string; excerptZhHant?: string; categoryZhHant?: string; bodyZhHant?: PortableTextBlock[]; publishedAt: string; readingTime: number };
+const products = {
+  en: { productName: "Boost Focus Fuel", tagline: "A composed daily ritual for sustained attention without the noise.", benefits: ["Adaptogenic support for cognitive resilience", "Measured natural energy without artificial stimulants", "Transparent, clinically considered formulation"], price: "$48 · 30 servings", checkoutLink: "/shop#clarity" },
+  zh: { productName: "專注活力配方", tagline: "從容的每日儀式，支持持久專注，不受雜訊干擾。", benefits: ["適應原支持認知韌性", "適量天然能量，不含人工刺激物", "透明且經臨床考量的配方"], price: "$48 · 30 份", checkoutLink: "/shop#clarity" }
+} as const;
+
+export function ArticleContent({ article }: { article: Article }) {
+  const { locale, t } = useLocale(); const zh = locale === "zh-Hant" && article.titleZhHant;
+  const title = zh ? article.titleZhHant! : article.title; const excerpt = zh ? article.excerptZhHant || article.excerpt : article.excerpt; const category = zh ? article.categoryZhHant || article.category : article.category; const body = zh && article.bodyZhHant?.length ? article.bodyZhHant : article.body;
+  return <main className="px-6 pb-24"><header className="mx-auto max-w-4xl pb-16 pt-24 text-center"><p className="text-[10px] uppercase tracking-[.28em] text-forest">{category} · {article.readingTime} {t.journal.minuteRead}</p><h1 className="mt-7 font-serif text-5xl leading-[1.02] text-stone-900 sm:text-7xl">{title}</h1><p className="mx-auto mt-8 max-w-2xl text-lg leading-8 text-stone-600">{excerpt}</p><time className="mt-7 block text-xs text-stone-400">{new Intl.DateTimeFormat(zh ? "zh-Hant" : "en-US", { dateStyle: "long" }).format(new Date(article.publishedAt))}</time></header><div className="mx-auto grid max-w-6xl gap-16 lg:grid-cols-[1fr_15rem]"><article className="article-copy mx-auto w-full max-w-2xl"><PortableText value={body.slice(0, 2)}/><ProductFunnelCard {...products[locale === "zh-Hant" ? "zh" : "en"]}/><PortableText value={body.slice(2)}/><section className="mt-20 border-y border-stone-200 py-12"><p className="text-[10px] uppercase tracking-[.25em] text-clay">{t.article.signature}</p><h2 className="mt-4 font-serif text-4xl">{t.article.studio}</h2><p className="mt-5 leading-8 text-stone-600">{t.article.studioCopy}</p><a href="/shop?welcome=BE10" className="mt-7 inline-block border-b border-stone-900 pb-1 text-xs tracking-[.14em]">{t.article.offer}</a></section></article><aside className="hidden lg:block"><div className="sticky top-32 border border-stone-200 bg-[#fbfaf6] p-7"><p className="text-[10px] uppercase tracking-[.2em] text-forest">{t.article.ritual}</p><h2 className="mt-4 font-serif text-2xl">{t.article.protocol}</h2><p className="mt-3 text-sm leading-6 text-stone-500">{t.article.protocolCopy}</p><a href="/journal" className="mt-6 block bg-stone-900 px-4 py-3 text-center text-[10px] tracking-[.14em] text-white">{t.article.discover}</a></div></aside></div></main>;
+}

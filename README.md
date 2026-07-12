@@ -20,6 +20,8 @@ npm run pipeline
 
 The job loads private credentials from `.env` and `.env.local`, reads Google Trends and Reddit, generates structured editorial content, prevents duplicate Sanity slugs, and creates Portable Text in Sanity. Schedule it using your host's cron service. The configured `deepseek-v4-pro` model must be available to your account; otherwise use the current premium identifier shown by DeepSeek. AI health content requires human editorial review.
 
+Every pipeline run asks DeepSeek for editorially equivalent **English and Traditional Chinese** versions in one structured response and stores both versions in the same Sanity article. The website detects Chinese browser locales (`zh-TW`, `zh-HK`, and other `zh-*` values), defaults other visitors to English, and remembers the visitor's manual `EN` / `繁中` selection in local storage. Existing English-only Sanity articles continue to render with an English fallback.
+
 To avoid peak pricing, the pipeline hard-blocks DeepSeek requests during **01:00–04:00 UTC** and **06:00–10:00 UTC**. Schedule the job in an off-peak window such as `05:00 UTC`; even if cron is misconfigured, the request guard prevents API usage during those peak intervals.
 
 ## Production
