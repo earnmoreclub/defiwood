@@ -9,7 +9,7 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-stone-200/70 bg-parchment/90 backdrop-blur-xl">
       <nav aria-label="Primary navigation" className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 lg:px-8">
-        <Link href="/" className="font-serif text-xl tracking-[0.22em] text-stone-900">AWARENESS BE <span className="ml-1 align-top font-sans text-[7px] tracking-[.1em] text-stone-400">2026</span></Link>
+        <Link href="/" className="flex items-center gap-3 font-serif text-xl tracking-[0.18em] text-stone-900"><span className="brand-mark" aria-hidden="true"/><span>AWARENESS BE <span className="ml-1 align-top font-sans text-[7px] tracking-[.1em] text-stone-400">2026</span></span></Link>
         <div className="hidden items-center gap-10 md:flex">
           {links.map(([label, href]) => <Link key={href} href={href} className="text-xs tracking-[0.14em] text-stone-600 transition hover:text-forest">{label}</Link>)}
         </div>
