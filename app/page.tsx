@@ -7,12 +7,12 @@ import { ViralWellnessTools } from "@/components/ui/ViralWellnessTools";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 
 export default function HomePage() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { home } = t;
   return <main className="overflow-hidden">
     <section className="hero-gradient relative mx-auto grid min-h-[calc(100vh-5rem)] max-w-[1440px] items-center gap-16 overflow-hidden px-6 py-20 lg:grid-cols-[1.2fr_.8fr] lg:px-12">
       <div className="hero-shape hero-shape-one" aria-hidden="true"/><div className="hero-shape hero-shape-two" aria-hidden="true"/>
-      <div className="relative z-10 max-w-4xl"><p className="eyebrow">{home.eyebrow}</p><h1 className="mt-8 max-w-4xl font-serif text-[clamp(4.2rem,8.5vw,8.8rem)] leading-[.78] tracking-[-.045em] text-ink">{home.title}<br/><span className="italic text-forest">{home.titleAccent}</span></h1><p className="mt-10 max-w-xl text-base leading-8 text-stone-600 sm:text-lg">{home.copy}</p><div className="mt-10 flex flex-wrap items-center gap-6"><a href="#check-in" className="button-primary">{home.ritual} <span>↘</span></a><Link href="/journal" className="button-text">{home.journal}</Link></div></div>
+      <div className="relative z-10 max-w-4xl"><p className="eyebrow">{home.eyebrow}</p><h1 className={`mt-8 max-w-4xl font-serif text-[clamp(4.2rem,8.5vw,8.8rem)] tracking-[-.045em] text-ink ${locale==="zh-Hant"?"leading-[1.05]":"leading-[.78]"}`}>{home.title}<br/><span className={`italic text-forest ${locale==="zh-Hant"?"inline-block pt-[.12em]":""}`}>{home.titleAccent}</span></h1><p className="mt-10 max-w-xl text-base leading-8 text-stone-600 sm:text-lg">{home.copy}</p><div className="mt-10 flex flex-wrap items-center gap-6"><a href="#check-in" className="button-primary">{home.ritual} <span>↘</span></a><Link href="/journal" className="button-text">{home.journal}</Link></div></div>
       <figure className="hero-glass relative mx-auto hidden aspect-[3/4] w-full max-w-md rounded-[48%_52%_44%_56%/55%_44%_56%_45%] p-3 shadow-[0_35px_100px_rgba(43,83,74,.22)] lg:block"><div className="relative h-full overflow-hidden rounded-[48%_52%_44%_56%/55%_44%_56%_45%]"><Image src="/images/editorial/shore-meditation.jpg" alt={home.heroAlt} fill priority sizes="(min-width: 1024px) 28rem, 0px" className="object-cover object-center grayscale-[15%] sepia-[8%]"/><div className="absolute inset-0 bg-forest/10 mix-blend-multiply"/></div><figcaption className="absolute -bottom-8 right-0 text-[9px] uppercase tracking-[.18em] text-stone-400"><a href="https://www.pexels.com/photo/serene-ocean-meditation-by-the-shore-38129234/" target="_blank" rel="noreferrer" className="hover:text-forest">{home.heroCredit}</a></figcaption></figure>
     </section>
     <section id="check-in" className="bg-forest px-5 py-24 text-parchment sm:px-8 lg:py-32"><QuietNextStep/></section>
