@@ -1,58 +1,35 @@
-// usage
-// node server.js
+import { createServer } from "node:http";
+import next from "next";
 
-process.title = 'affiliate-viral-blog';
+const development = process.env.NODE_ENV !== "production";
+const hostname = process.env.HOSTNAME || "0.0.0.0";
+const port = Number.parseInt(process.env.PORT || "3000", 10);
 
-// Load environment variables
-require('dotenv').config();
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  throw new Error("PORT must be a valid TCP port number.");
+}
 
-// core module
-var http = require('http');
+const app = next({ dev: development, hostname, port });
+const handle = app.getRequestHandler();
 
-// npm packages
-var ErrorPage = require('error-page');
-var Templar = require('templar');
-var router = require('routes')();
+await app.prepare();
 
-var environment = process.env.NODE_ENV || 'development';
-var config = require('./config/' + environment + '.js');
-var templarOptions = { engine: config.engine, folder: config.templates };
-
-Templar.loadFolder(config.templates);
-require('./lib/daily-blog.js')();
-
-// Import routes
-var homeRoute = require('./routes/home.js');
-var generateBlogRoute = require('./routes/generate-blog.js');
-var blogRoute = require('./routes/blog.js');
-var blogsRoute = require('./routes/blogs.js');
-var productsRoute = require('./routes/products.js');
-
-// Add routes
-router.addRoute('/', homeRoute);
-router.addRoute('/generate', generateBlogRoute);
-router.addRoute('/generate/*', generateBlogRoute);
-router.addRoute('/blog/:id', blogRoute);
-router.addRoute('/blogs', blogsRoute);
-router.addRoute('/blogs/*', blogsRoute);
-router.addRoute('/products', productsRoute);
-router.addRoute('/products/*', productsRoute);
-router.addRoute('/*', require('./routes/static.js'));
-
-http.createServer(function (req, res) {
-  var requestUrl = new URL(req.url, 'http://localhost');
-  req.query = {};
-  requestUrl.searchParams.forEach(function(value, key) {
-    req.query[key] = value;
+const server = createServer((request, response) => {
+  handle(request, response).catch((error) => {
+    console.error("Request failed", error);
+    if (!response.headersSent) response.writeHead(500);
+    response.end("Internal Server Error");
   });
-  res.error = ErrorPage(req, res, {
-    404: 'not found!'
-  });
+});
 
-  res.template = Templar(req, res, templarOptions);
-  var matchedRoute = router.match(requestUrl.pathname);
-  if (!matchedRoute || !matchedRoute.fn) return res.error(404);
-  matchedRoute.fn(req, res, config);
-}).listen(config.port);
+server.listen(port, hostname, () => {
+  console.log(`AWARENESS BE listening on http://${hostname}:${port}`);
+});
 
-console.log('Server Listening - http://localhost:' + config.port + '. ' + environment + ' environment');
+function shutdown(signal) {
+  console.log(`${signal} received; closing server.`);
+  server.close(() => process.exit(0));
+}
+
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));
