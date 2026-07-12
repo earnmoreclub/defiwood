@@ -11,8 +11,13 @@ export const dynamicParams = true;
 interface Article { _id: string; title: string; excerpt: string; publishedAt: string; category: string; readingTime: number; body: PortableTextBlock[] }
 type PageProps = { params: Promise<{ slug: string }> };
 
-async function getArticle(slug: string): Promise<Article | null> { return sanityClient.fetch(JOURNAL_ENTRY_QUERY, { slug }, { next: { revalidate: 3600 } }); }
+async function getArticle(slug: string): Promise<Article | null> {
+  if (!sanityClient) return null;
+  try { return await sanityClient.fetch(JOURNAL_ENTRY_QUERY, { slug }, { next: { revalidate: 3600 } }); }
+  catch (error) { console.warn("Sanity article fetch failed.", error); return null; }
+}
 export async function generateStaticParams(): Promise<{ slug: string }[]> {
+  if (!sanityClient) return [];
   try { return await sanityClient.fetch(JOURNAL_SLUGS_QUERY); }
   catch (error) { console.warn("Sanity was unavailable during static generation; journal entries will render on demand.", error); return []; }
 }

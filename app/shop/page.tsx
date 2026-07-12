@@ -1,0 +1,14 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+export const metadata: Metadata = { title: "Formulations", description: "Evidence-led wellness formulations selected with intention." };
+
+const products = [
+  { name: "Clarity Adaptogen", eyebrow: "Cognitive ritual", description: "A considered blend for steady attention, composed energy, and demanding days.", price: "$48", tone: "bg-[#dfe5db]", href: "#clarity" },
+  { name: "Mineral Restore", eyebrow: "Evening ritual", description: "Essential minerals selected to complement rest, recovery, and the rhythm of sleep.", price: "$38", tone: "bg-[#e8dfd3]", href: "#restore" },
+  { name: "Daily Foundations", eyebrow: "Everyday ritual", description: "A concise nutritional foundation designed around transparency and consistency.", price: "$54", tone: "bg-[#d9d5c8]", href: "#foundations" }
+] as const;
+
+export default function ShopPage() {
+  return <main className="mx-auto max-w-7xl px-6 py-20 sm:py-28"><header className="max-w-3xl"><p className="text-xs uppercase tracking-[.28em] text-forest">The Formulations</p><h1 className="mt-6 font-serif text-5xl leading-none sm:text-7xl">Purpose in every measure.</h1><p className="mt-7 max-w-2xl text-lg leading-8 text-stone-600">A curated collection of wellness products evaluated for ingredient transparency, considered dosing, and fit within a sustainable daily ritual.</p></header><div className="mt-16 grid gap-8 md:grid-cols-3">{products.map((product) => <article id={product.href.slice(1)} key={product.name} className="group"><div className={`flex aspect-[4/5] items-center justify-center ${product.tone}`}><div className="flex h-52 w-32 items-center justify-center rounded-t-[4rem] border border-stone-700/20 bg-[#f7f4ec] shadow-xl transition duration-500 group-hover:-translate-y-2"><span className="max-w-24 text-center font-serif text-xl leading-tight text-stone-800">AWARENESS<br/>BE</span></div></div><p className="mt-6 text-[10px] uppercase tracking-[.24em] text-forest">{product.eyebrow}</p><div className="mt-3 flex items-start justify-between gap-4"><h2 className="font-serif text-3xl">{product.name}</h2><span className="text-sm text-stone-600">{product.price}</span></div><p className="mt-4 text-sm leading-7 text-stone-600">{product.description}</p><Link href={`/cart?product=${encodeURIComponent(product.name)}`} className="mt-6 inline-block border-b border-stone-900 pb-1 text-xs uppercase tracking-[.16em]">View ritual →</Link></article>)}</div><p className="mt-16 border-t border-stone-200 pt-8 text-xs leading-6 text-stone-500">Disclosure: Some recommendations may use affiliate links. We may receive a commission at no additional cost to you. Selection is editorially independent. Wellness products are not intended to diagnose, treat, cure, or prevent disease.</p></main>;
+}
