@@ -48,3 +48,23 @@ In **hPanel → Websites → Manage → Node.js**, configure:
 The server listens on Hostinger's injected `PORT` and on `0.0.0.0`. After deploying, attach both `defiwood.io` and `www.defiwood.io` to this Node.js application in hPanel, restart the application, and purge the Hostinger CDN cache. A Hostinger `hcdn` 403 means the domain is reaching Hostinger but is not routed to a running application origin; it is not a Next.js page response.
 
 Add the values from `.env.example` in hPanel's environment-variable settings. Never upload `.env` or `.env.local` to the repository or public web root.
+
+### Automatic production deployment
+
+`.github/workflows/deploy-production.yml` validates and deploys every push to `main`. It can also be started from **GitHub → Actions → Deploy production → Run workflow**. The workflow type-checks and builds first, synchronizes the repository to Hostinger without overwriting `.env` files, installs dependencies, builds on the production server, restarts the Node.js application, and verifies that `https://defiwood.io` returns HTTP 200.
+
+Create a GitHub environment named `production`, then add these **Actions secrets** in **GitHub → Settings → Secrets and variables → Actions**:
+
+| Secret | Value |
+| --- | --- |
+| `HOSTINGER_SSH_HOST` | Hostinger SSH hostname or server IP |
+| `HOSTINGER_SSH_PORT` | SSH port shown in hPanel |
+| `HOSTINGER_SSH_USER` | Hostinger SSH username |
+| `HOSTINGER_SSH_PRIVATE_KEY` | Private key whose public key is authorized in Hostinger |
+| `HOSTINGER_SSH_KNOWN_HOSTS` | Pinned host-key line from `ssh-keyscan -p PORT HOST` after verifying its fingerprint in hPanel |
+| `HOSTINGER_APP_PATH` | Absolute Node.js application root below `/home`, containing `package.json` |
+| `HOSTINGER_RESTART_COMMAND` | The restart command supported by the account, such as `pm2 restart awareness-be` |
+
+Generate a dedicated deployment key locally with `ssh-keygen -t ed25519 -C "defiwood-github-deploy"`, authorize only its `.pub` key in hPanel, and put the private key in the GitHub secret. Do not reuse a personal SSH key. If Hostinger manages process restarts only through hPanel and exposes no restart command, use its deployment webhook as `HOSTINGER_RESTART_COMMAND` (for example, a private `curl --fail --request POST ...` command) or ask Hostinger support for the account's Node.js restart CLI.
+
+The workflow cannot repair domain routing. Before the first automatic deployment, attach `defiwood.io` and `www.defiwood.io` to the Node.js application in hPanel and purge the Hostinger CDN once. A response containing `server: hcdn` with status 403 means that mapping is still incomplete.

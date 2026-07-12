@@ -1,0 +1,125 @@
+name: Deploy production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: defiwood-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out release
+        uses: actions/checkout@v4
+
+      - name: Use Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Build production application
+        run: npm run build
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: https://defiwood.io
+    env:
+      SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+      SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
+      SSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
+      APP_PATH: ${{ secrets.HOSTINGER_APP_PATH }}
+      RESTART_COMMAND: ${{ secrets.HOSTINGER_RESTART_COMMAND }}
+    steps:
+      - name: Check out verified release
+        uses: actions/checkout@v4
+
+      - name: Validate deployment settings
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${SSH_HOST:?Missing HOSTINGER_SSH_HOST}"
+          : "${SSH_PORT:?Missing HOSTINGER_SSH_PORT}"
+          : "${SSH_USER:?Missing HOSTINGER_SSH_USER}"
+          : "${APP_PATH:?Missing HOSTINGER_APP_PATH}"
+          : "${RESTART_COMMAND:?Missing HOSTINGER_RESTART_COMMAND}"
+          [[ "$SSH_PORT" =~ ^[0-9]+$ ]] || { echo "SSH port must be numeric"; exit 1; }
+          [[ "$APP_PATH" =~ ^/home/[A-Za-z0-9._/-]+$ ]] || { echo "Application path must be an absolute path below /home"; exit 1; }
+
+      - name: Configure SSH
+        shell: bash
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.HOSTINGER_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.HOSTINGER_SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          : "${SSH_PRIVATE_KEY:?Missing HOSTINGER_SSH_PRIVATE_KEY}"
+          : "${SSH_KNOWN_HOSTS:?Missing HOSTINGER_SSH_KNOWN_HOSTS}"
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Ensure application directory exists
+        shell: bash
+        run: ssh -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" "mkdir -p '$APP_PATH'"
+
+      - name: Synchronize application files
+        shell: bash
+        run: |
+          rsync -az --delete \
+            --exclude='.env' \
+            --exclude='.env.*' \
+            --exclude='.git/' \
+            --exclude='.next/' \
+            --exclude='node_modules/' \
+            -e "ssh -p $SSH_PORT" \
+            ./ "$SSH_USER@$SSH_HOST:$APP_PATH/"
+
+      - name: Install, build, and restart production
+        shell: bash
+        run: |
+          restart_command_base64="$(printf '%s' "$RESTART_COMMAND" | base64 -w 0)"
+          ssh -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" \
+            "APP_PATH='$APP_PATH' RESTART_COMMAND_BASE64='$restart_command_base64' bash -se" <<'REMOTE'
+          set -euo pipefail
+          cd "$APP_PATH"
+          npm ci --omit=dev=false
+          npm run build
+          restart_command="$(printf '%s' "$RESTART_COMMAND_BASE64" | base64 --decode)"
+          bash -lc "$restart_command"
+          REMOTE
+
+      - name: Verify public website
+        shell: bash
+        run: |
+          for attempt in {1..12}; do
+            status="$(curl --silent --show-error --location --output /dev/null --write-out '%{http_code}' --max-time 20 https://defiwood.io || true)"
+            if [[ "$status" == "200" ]]; then
+              echo "defiwood.io is serving the new release."
+              exit 0
+            fi
+            echo "Attempt $attempt returned HTTP $status; retrying in 10 seconds."
+            sleep 10
+          done
+          echo "Deployment finished, but defiwood.io did not return HTTP 200. Check the Hostinger domain-to-Node-app mapping and CDN cache."
+          exit 1
